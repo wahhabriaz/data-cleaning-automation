@@ -76,7 +76,14 @@ def fill_missing_values(df):
 def save_data(df, output_file):
     output_file = Path(output_file)
     output_file.parent.mkdir(parents=True, exist_ok=True)
-    np.savetxt(output_file, df.values, fmt='%s', delimiter=';')
+
+    txt_output = output_file
+    csv_output = output_file.with_suffix(".csv")
+
+    np.savetxt(txt_output, df.values, fmt='%s', delimiter=';')
+    df.to_csv(csv_output, index=False)
+
+    return txt_output, csv_output
 
 
 def main():
@@ -89,12 +96,12 @@ def main():
         df = replace_question_labels(df)
         df = fill_missing_values(df)
 
-        save_data(df, args.output)
-        report_file = generate_report(before_df, df, args.output, dropped_columns)
+        txt_file, csv_file = save_data(df, args.output)
+        report_file = generate_report(before_df, df, txt_file, dropped_columns)
 
-        print(f"Cleaned data saved to: {args.output}")
+        print(f"TXT output saved to: {txt_file}")
+        print(f"CSV output saved to: {csv_file}")
         print(f"Summary report saved to: {report_file}")
-
     except Exception as error:
         print(f"Error: {error}")
 
