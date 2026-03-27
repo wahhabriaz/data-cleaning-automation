@@ -4,10 +4,18 @@ import numpy as np
 from pathlib import Path
 from config import QUESTION_LABELS, COLUMNS_TO_DROP
 import json
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s"
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_INPUT_FILE = BASE_DIR / "data" / "data.csv"
 DEFAULT_OUTPUT_FILE = BASE_DIR / "output" / "cleaned_output.txt"
+
+
 
 def generate_report(before_df, after_df, output_path, dropped_columns):
     report = {
@@ -38,10 +46,13 @@ def load_data(file_path):
     if not file_path.exists():
         raise FileNotFoundError(f"Input file not found: {file_path}")
 
+    logging.info(f"Loading CSV from {file_path}")
     df = pd.read_csv(file_path)
+
     if df.empty:
         raise ValueError("Input CSV is empty.")
 
+    logging.info(f"Loaded dataframe with shape {df.shape}")
     return df
 
 
