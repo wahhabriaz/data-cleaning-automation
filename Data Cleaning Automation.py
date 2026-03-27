@@ -3,10 +3,28 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 from config import QUESTION_LABELS, COLUMNS_TO_DROP
+import json
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_INPUT_FILE = BASE_DIR / "data" / "data.csv"
 DEFAULT_OUTPUT_FILE = BASE_DIR / "output" / "cleaned_output.txt"
+
+def generate_report(before_df, after_df, output_path, dropped_columns):
+    report = {
+        "rows_before": int(before_df.shape[0]),
+        "rows_after": int(after_df.shape[0]),
+        "columns_before": int(before_df.shape[1]),
+        "columns_after": int(after_df.shape[1]),
+        "dropped_columns": dropped_columns,
+        "missing_values_after_cleaning": int(after_df.isna().sum().sum()),
+        "output_file": str(output_path)
+    }
+
+    report_file = Path(output_path).with_suffix(".json")
+    with open(report_file, "w", encoding="utf-8") as file:
+        json.dump(report, file, indent=4)
+
+    return report_file
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Clean survey CSV data.")
@@ -29,7 +47,8 @@ def load_data(file_path):
 
 def drop_unused_columns(df):
     existing_columns = [col for col in COLUMNS_TO_DROP if col in df.columns]
-    return df.drop(columns=existing_columns)
+    cleaned_df = df.drop(columns=existing_columns)
+    return cleaned_df, existing_columns
 
 
 def remove_unwanted_rows(df):
@@ -64,15 +83,17 @@ def main():
     args = parse_args()
 
     try:
-        df = load_data(args.input)
-        df = drop_unused_columns(df)
+        before_df = load_data(args.input)
+        df, dropped_columns = drop_unused_columns(before_df)
         df = remove_unwanted_rows(df)
         df = replace_question_labels(df)
         df = fill_missing_values(df)
 
-        print(df)
         save_data(df, args.output)
+        report_file = generate_report(before_df, df, args.output, dropped_columns)
+
         print(f"Cleaned data saved to: {args.output}")
+        print(f"Summary report saved to: {report_file}")
 
     except Exception as error:
         print(f"Error: {error}")
