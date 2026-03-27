@@ -1,11 +1,11 @@
+import argparse
 import pandas as pd
 import numpy as np
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-INPUT_FILE = BASE_DIR / "data" / "data.csv"
-OUTPUT_FILE = BASE_DIR / "output" / "cleaned_output.txt"
-
+DEFAULT_INPUT_FILE = BASE_DIR / "data" / "data.csv"
+DEFAULT_OUTPUT_FILE = BASE_DIR / "output" / "cleaned_output.txt"
 
 QUESTION_LABELS = {
     'Q1_1': 'I rarely get irritated',
@@ -100,6 +100,13 @@ COLUMNS_TO_DROP = [
 ]
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(description="Clean survey CSV data.")
+    parser.add_argument("--input", default=str(DEFAULT_INPUT_FILE), help="Path to input CSV")
+    parser.add_argument("--output", default=str(DEFAULT_OUTPUT_FILE), help="Path to output TXT")
+    return parser.parse_args()
+
+
 def load_data(file_path):
     return pd.read_csv(file_path)
 
@@ -131,14 +138,16 @@ def save_data(df, output_file):
 
 
 def main():
-    df = load_data(INPUT_FILE)
+    args = parse_args()
+
+    df = load_data(args.input)
     df = drop_unused_columns(df)
     df = remove_unwanted_rows(df)
     df = replace_question_labels(df)
     df = fill_missing_values(df)
 
     print(df)
-    save_data(df, OUTPUT_FILE)
+    save_data(df, args.output)
 
 
 if __name__ == "__main__":
