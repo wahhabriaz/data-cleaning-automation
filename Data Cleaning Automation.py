@@ -16,14 +16,14 @@ DEFAULT_INPUT_FILE = BASE_DIR / "data" / "data.csv"
 DEFAULT_OUTPUT_FILE = BASE_DIR / "output" / "cleaned_output.txt"
 
 
-
-def generate_report(before_df, after_df, output_path, dropped_columns):
+def generate_report(before_df, after_df, output_path, dropped_columns, duplicates_removed):
     report = {
         "rows_before": int(before_df.shape[0]),
         "rows_after": int(after_df.shape[0]),
         "columns_before": int(before_df.shape[1]),
         "columns_after": int(after_df.shape[1]),
         "dropped_columns": dropped_columns,
+        "duplicates_removed": int(duplicates_removed),
         "missing_values_after_cleaning": int(after_df.isna().sum().sum()),
         "output_file": str(output_path)
     }
@@ -34,10 +34,12 @@ def generate_report(before_df, after_df, output_path, dropped_columns):
 
     return report_file
 
+
 def parse_args():
     parser = argparse.ArgumentParser(description="Clean survey CSV data.")
     parser.add_argument("--input", default=str(DEFAULT_INPUT_FILE), help="Path to input CSV")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT_FILE), help="Path to output TXT")
+    parser.add_argument("--remove-duplicates", action="store_true", help="Remove duplicate rows")
     return parser.parse_args()
 
 
@@ -84,6 +86,19 @@ def fill_missing_values(df):
     return df.fillna('')
 
 
+def remove_duplicates(df, enabled=False):
+    if not enabled:
+        logging.info("Duplicate removal is disabled")
+        return df, 0
+
+    before_count = len(df)
+    df = df.drop_duplicates()
+    removed_count = before_count - len(df)
+
+    logging.info(f"Removed {removed_count} duplicate rows")
+    return df, removed_count
+
+
 def save_data(df, output_file):
     output_file = Path(output_file)
     output_file.parent.mkdir(parents=True, exist_ok=True)
@@ -99,16 +114,17 @@ def save_data(df, output_file):
 
 def main():
     args = parse_args()
-
+    
     try:
         before_df = load_data(args.input)
         df, dropped_columns = drop_unused_columns(before_df)
         df = remove_unwanted_rows(df)
         df = replace_question_labels(df)
         df = fill_missing_values(df)
+        df, duplicates_removed = remove_duplicates(df, args.remove_duplicates)
 
         txt_file, csv_file = save_data(df, args.output)
-        report_file = generate_report(before_df, df, txt_file, dropped_columns)
+        report_file = generate_report(before_df, df, txt_file, dropped_columns, duplicates_removed)
 
         print(f"TXT output saved to: {txt_file}")
         print(f"CSV output saved to: {csv_file}")
