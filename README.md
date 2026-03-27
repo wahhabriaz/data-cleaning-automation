@@ -1,184 +1,194 @@
-# Python Pandas CSV Cleaning for Data Analysis
+# 📊 CSV Data Cleaning Automation (Pandas)
 
-A reusable CSV cleaning utility built with Python and pandas.  
-This project transforms a basic data-cleaning script into a structured, configurable, and production-ready pipeline.
+A structured and reusable data-cleaning pipeline built with Python and pandas.
+Originally based on a simple script, this project was extended into a configurable and production-ready CLI tool.
 
 ---
 
-## 🚀 Features
+## 🚀 What This Solves
 
-- Dynamic input/output file handling
-- Command-line interface (CLI)
+Raw CSV datasets (especially survey exports) are messy:
+
+- Unnecessary metadata columns
+- Missing values
+- Duplicate rows
+- Inconsistent headers
+- Hard-to-read structure
+
+This tool standardizes and cleans them into analysis-ready format.
+
+---
+
+## ⚙️ Features
+
+- CLI-based execution (`--input`, `--output`)
 - Safe column removal (only if present)
-- Row cleanup handling
-- Question label mapping (config-driven)
-- Missing value handling
-- Duplicate row removal (optional)
-- Export to TXT and CSV formats
-- JSON summary report generation
+- Row-level cleanup
+- Config-driven question label mapping
+- Missing value normalization
+- Optional duplicate removal
+- Multi-format export (TXT + CSV)
+- JSON summary report
 - Logging for traceability
-- Modular and maintainable code structure
+- Modular architecture (easy to extend)
 
 ---
 
-## 📁 Project Structure
+## 🧱 Project Structure
 
-Python-Pandas-CSV-Cleaning-for-Data-Analysis/
-│
-├── data/
-│ └── data.csv
-├── output/
-│ ├── cleaned_output.txt
-│ ├── cleaned_output.csv
-│ └── cleaned_output.json
-├── config.py
+```
+.
+├── data/                  # Input CSV files
+├── output/                # Cleaned outputs + reports
+├── config.py             # Cleaning rules (columns + mappings)
 ├── data_cleaning_automation.py
 ├── requirements.txt
 └── README.md
+```
 
 ---
 
-## ⚙️ Setup
+## ▶️ How to Run
 
-### 1. Clone repository
+### 1. Setup
 
-git clone <your-repo-url>
-cd Python-Pandas-CSV-Cleaning-for-Data-Analysis
-
----
-
-### 2. Create virtual environment
-
+```bash
 python -m venv .venv
+```
 
-#### Windows
+**Windows**
 
+```bash
 .venv\Scripts\activate
+```
 
-#### Mac/Linux
+**Mac/Linux**
 
+```bash
 source .venv/bin/activate
+```
 
----
+Install dependencies:
 
-### 3. Install dependencies
-
+```bash
 pip install pandas numpy
-
-(Optional)
-pip freeze > requirements.txt
+```
 
 ---
 
-## ▶️ Usage
+### 2. Run Cleaning
 
-### Basic run
-
+```bash
 python data_cleaning_automation.py
+```
 
 ---
 
-### Custom input/output
+### 3. Custom Input / Output
 
-python data_cleaning_automation.py --input data/data.csv --output output/cleaned_output.txt
+```bash
+python data_cleaning_automation.py \
+  --input data/data.csv \
+  --output output/cleaned_output.txt
+```
 
 ---
 
-### With duplicate removal
+### 4. Enable Duplicate Removal
 
+```bash
 python data_cleaning_automation.py --remove-duplicates
+```
 
 ---
 
-### Full example
+## 📊 Output
 
-python data_cleaning_automation.py --input data/data.csv --output output/cleaned_output.txt --remove-duplicates
+After execution:
 
----
-
-## 📊 Output Files
-
-After running, the following files are generated:
-
-- cleaned_output.txt → semicolon-delimited cleaned data
-- cleaned_output.csv → standard CSV format
-- cleaned_output.json → summary report
+| File                  | Description                         |
+| --------------------- | ----------------------------------- |
+| `cleaned_output.txt`  | Semicolon-delimited cleaned dataset |
+| `cleaned_output.csv`  | Standard CSV version                |
+| `cleaned_output.json` | Cleaning summary report             |
 
 ---
 
-## 📄 Example Report (JSON)
+## 📄 Example Report
 
+```json
 {
-"rows_before": 100,
-"rows_after": 95,
-"columns_before": 40,
-"columns_after": 20,
-"dropped_columns": ["StartDate", "EndDate"],
-"duplicates_removed": 5,
-"missing_values_after_cleaning": 0,
-"output_file": "output/cleaned_output.txt"
+  "rows_before": 100,
+  "rows_after": 95,
+  "columns_before": 40,
+  "columns_after": 20,
+  "dropped_columns": ["StartDate", "EndDate"],
+  "duplicates_removed": 5,
+  "missing_values_after_cleaning": 0,
+  "output_file": "output/cleaned_output.txt"
 }
+```
 
 ---
 
-## 🧠 How It Works
+## 🧠 Pipeline Overview
 
-1. Load CSV file
-2. Drop unnecessary columns
-3. Remove unwanted rows
-4. Replace question labels
-5. Fill missing values
-6. Remove duplicates (optional)
-7. Export cleaned data
-8. Generate summary report
+```
+Load CSV
+   ↓
+Drop unused columns
+   ↓
+Remove unwanted rows
+   ↓
+Apply question label mapping
+   ↓
+Fill missing values
+   ↓
+Remove duplicates (optional)
+   ↓
+Export cleaned data
+   ↓
+Generate summary report
+```
 
 ---
 
 ## 🔧 Configuration
 
-All cleaning rules are stored in config.py:
+All transformation logic is externalized in `config.py`:
 
-- COLUMNS_TO_DROP
-- QUESTION_LABELS
+- `COLUMNS_TO_DROP`
+- `QUESTION_LABELS`
 
-You can modify these to adapt the tool for different datasets.
-
----
-
-## 🧪 Testing (optional)
-
-If you add tests later:
-
-pip install pytest
-pytest
+This allows reuse across different datasets without changing core code.
 
 ---
 
-## 💡 Use Case
+## 💡 Real-World Use Cases
 
-Originally designed for survey-based datasets, but extended to:
-
-- Data preprocessing pipelines
-- CSV normalization tasks
-- Analytics-ready dataset preparation
+- Survey data preprocessing
+- Analytics pipeline preparation
+- Data normalization before ML models
+- Cleaning exported CRM / form data
 
 ---
 
-## 📌 Notes
+## 🛠️ Future Improvements
 
-- The script safely handles missing columns
-- Works with real-world messy data
-- Designed to be extended further (batch processing, JSON configs, etc.)
+- Batch processing for multiple files
+- JSON/YAML-based dynamic cleaning rules
+- Data profiling dashboard
+- Schema validation layer
 
 ---
 
 ## 👨‍💻 Author
 
-Extended and productionized by Ahmed  
-From a basic script into a reusable data-cleaning pipeline.
+Wahhabriaz
+Focused on building production-grade data and AI pipelines.
 
 ---
 
-## 📜 License
+## 📌 Note
 
-This project builds upon an open-source script and extends it with additional features and improvements.
+This project extends an existing open-source script into a more structured and reusable system with additional features and improvements.
